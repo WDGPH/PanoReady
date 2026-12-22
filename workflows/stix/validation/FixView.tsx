@@ -1,4 +1,5 @@
 "use client";
+import PhoneAssignment from "./PhoneAssignment";
 import { isOenIdentityFinding } from "@/lib/identityRules";
 import { issueDescription } from "@/lib/issueDescription";
 import WorkflowHeading from "@/components/WorkflowHeading";
@@ -435,6 +436,14 @@ export default function FixView({
                         studentReview(record, issue)
                       ) : issue.field ? (
                         <div className="manual-field-controls">
+                          {record && issue.field === "Phone" && issue.ruleId === "PHONE_FORMAT" && pendingVal === currentValue && (
+                            <PhoneAssignment fields={{ ...record.fields, ...draft }} rules={rules} stage={changes => {
+                              stageIssue(issue, changes.Phone);
+                              for (const [field, value] of Object.entries(changes)) {
+                                if (field !== "Phone") stageIssueField(record, field, value);
+                              }
+                            }} />
+                          )}
                           {isGuardianRelationship ? (
                             <select
                               className="input"
