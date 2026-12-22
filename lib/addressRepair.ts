@@ -27,6 +27,9 @@ const COMMON_STREET_TYPES: Record<string, string> = {
   TRAIL: "TRAIL", TRL: "TRAIL",
   CIR: "CIR", CIRCLE: "CIR",
   WAY: "WAY",
+  PASSAGE: "PASS", SIDEROAD: "SRD",
+  ABBEY: "ABBEY", ACRES: "ACRES", BEND: "BEND", RANG: "RANG",
+  INLET: "INLET", BYWAY: "BYWAY", PASS: "PASS", SRD: "SRD",
 };
 
 const COMMON_STREET_DIRECTIONS: Record<string, string> = {
@@ -39,6 +42,12 @@ const COMMON_STREET_DIRECTIONS: Record<string, string> = {
   SE: "SE", SOUTHEAST: "SE", "SOUTH EAST": "SE",
   SW: "SW", SOUTHWEST: "SW", "SOUTH WEST": "SW",
 };
+
+export function canonicalStreetType(raw: string, allowed: readonly string[]): string | undefined {
+  const key = raw.trim().toUpperCase();
+  const code = allowed.includes(key) ? key : COMMON_STREET_TYPES[key];
+  return allowed.includes(code) ? code : undefined;
+}
 
 function suffixKey(value: string): string {
   return value.toUpperCase().replace(/[.,]/g, "").trim();

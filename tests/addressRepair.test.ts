@@ -589,3 +589,18 @@ it("applies a leading rural-route correction without dropping remaining syntheti
   expect(updated.records[0].fields).toMatchObject({ StreetName: "321 Synthetic Orchard", RuralRoute: "RR 6" });
   expect(updated.issues.some(candidate => candidate.ruleId === "RURAL_ROUTE_IN_STREET_FIELD")).toBe(false);
 });
+
+describe("additional STIX street type mappings", () => {
+  it.each([["Abbey", "ABBEY"], ["Acres", "ACRES"], ["Bend", "BEND"], ["Passage", "PASS"],
+    ["Sideroad", "SRD"], ["Inlet", "INLET"], ["Byway", "BYWAY"], ["Rang", "RANG"]])(
+    "preserves %s as %s", (raw, code) => {
+      const xml = studentXml(`<StreetName>Example</StreetName><StreetType>${raw}</StreetType>`);
+      const issue = validateXml(xml).issues.find(i => i.field === "StreetType")!;
+      expect(issue.suggestedFix).toBe(code);
+      const fixed = applyValidationFixes(xml, [{ issueId: issue.id, recordId: issue.recordId!,
+        ruleId: issue.ruleId, field: "StreetType", oldValue: raw, newValue: code, appliedAt: 0 }]);
+      expect(parseSTIXXml(fixed)[0].fields.StreetType).toBe(code);
+      expect(analyzeStreetNameSuffix({ StreetName: "Example " + raw }, [code], [])?.changes)
+        .toContainEqual({ field: "StreetType", currentValue: "", proposedValue: code });
+    });
+});
