@@ -178,3 +178,12 @@ describe("combined address review and application", () => {
     expect(() => applyReviewChanges({ ...source, fixes: [fix, { ...fix, newValue: "Second" }] }, "Automatic fixes")).toThrow("conflicting changes");
   });
 });
+
+it("offers province codes only for known names allowed by the active profile", () => {
+  expect(output({ Province: " ontario " }).fields.Province).toBe("ON");
+  expect(output({ Province: "Québec" }).fields.Province).toBe("QC");
+  for (const Province of ["", "ON", "Ont"]) expect(output({ Province }).plan.changes).toEqual([]);
+  expect(planAddressRepairs(record({ Province: "Ontario" }), {
+    ...defaultRules, allowedProvinceValues: ["BC"],
+  }).changes).toEqual([]);
+});

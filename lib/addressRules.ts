@@ -135,6 +135,13 @@ const postalCode: AddressRule = {
     return finding ? [{ field: "PostalCode", currentValue: fields.PostalCode, ...finding }] : [];
   },
 };
+const provinceCodes = new Map(Object.entries({
+  ALBERTA: "AB", "BRITISH COLUMBIA": "BC", MANITOBA: "MB", "NEW BRUNSWICK": "NB",
+  "NEWFOUNDLAND AND LABRADOR": "NL", "NOVA SCOTIA": "NS", "NORTHWEST TERRITORIES": "NT",
+  NUNAVUT: "NU", ONTARIO: "ON", "PRINCE EDWARD ISLAND": "PE", QUEBEC: "QC", QUÉBEC: "QC",
+  SASKATCHEWAN: "SK", YUKON: "YT",
+}));
+
 const constraints: AddressRule = {
   name: "Report required address fields and controlled values",
   assess: ({ fields, rules }) => {
@@ -143,7 +150,10 @@ const constraints: AddressRule = {
       const value = fields[field] ?? "";
       if (rules.requiredFields.includes(field) && !value.trim()) findings.push({ field, ruleId: "REQUIRED_FIELD", severity: "error", message: `${field} is required but missing or empty.`, autoFixable: false });
       const allowed = allowedValuesForField(field, rules);
-      if (value && allowed && !allowed.includes(value)) findings.push({ field, ruleId: `${field.toUpperCase()}_ALLOWED_VALUE`, severity: "error", message: `${field} value "${value}" is not allowed.`, autoFixable: false });
+      if (!value || !allowed || allowed.includes(value)) continue;
+      const code = field === "Province" ? provinceCodes.get(value.trim().toUpperCase()) : undefined;
+      const suggestedFix = code && allowed.includes(code) ? code : undefined;
+      findings.push({ field, ruleId: `${field.toUpperCase()}_ALLOWED_VALUE`, severity: "error", message: `${field} value "${value}" is not allowed.`, suggestedFix, autoFixable: !!suggestedFix });
     }
     return findings;
   },
