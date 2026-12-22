@@ -286,6 +286,7 @@ listed in `phoneConfig.placeholderNumbers` are also errors; a placeholder may
 receive both the applicable structural issue and the placeholder issue.
 
 In Manual fixes, choose **Assign numbers** for two or three distinct student phone numbers separated by commas, semicolons, slashes or line breaks. Select the student and an existing guardian for each remaining number, then confirm phone types. Occupied guardian phone fields and invalid relationships require manual review. Reset choices to cancel before staging.
+n![Three synthetic phone numbers assigned to the student and two guardians](phone-assignment.png)
 
 **Auto-fix:** Base-number formatting and unambiguous extension-marker
 normalization only. Missing, overlong, or non-numeric extensions, NPA/NXX
