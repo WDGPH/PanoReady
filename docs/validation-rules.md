@@ -145,7 +145,7 @@ The `Province` field must be a valid Canadian province or territory code.
 AB, BC, MB, NB, NL, NS, NT, NU, ON, PE, QC, SK, YT
 ```
 
-**Auto-fix:** No. Province codes must be corrected manually.
+**Auto-fix:** Validation suggests an allowed code for a full Canadian province or territory name (for example, Ontario → ON) after configured cleaning. Review unknown values manually.
 
 ---
 
@@ -572,7 +572,7 @@ See [docs/rulesets.md](rulesets.md) for a full field-by-field reference, includi
 | `required-fields` | No | — |
 | `grade-value` | Yes (alias match) | Canonical grade code |
 | `gender-value` | Yes (alias match) | Canonical gender code |
-| `province-value` | No | — |
+| `province-value` | Yes | Full name to allowed code |
 | `birthdate-format` | Yes (parseable alternate format) | `YYYY-MM-DD` |
 | `postal-code` | Yes (safe normalization or O/I/L numeric-position repair) | Canonical six-character value |
 | `PHONE_FORMAT` | Yes (deterministic formatting only) | `XXX-XXX-XXXX` |
