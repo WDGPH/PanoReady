@@ -90,3 +90,10 @@ Non-address rules do not yet participate in repeated local assessment. If a new 
 `tests/addressAutofix.test.ts` covers chaining, intermediate invalid values, order-sensitive interactions, scope and exclusions, custom constraints, loop/step guards, stale snapshots, exact application, Undo, and idempotence. Existing address, canonical, character, review, and summary tests continue to verify legacy contracts. `e2e/address-sequence.e2e.ts` exercises the combined preview, expandable steps, scope change, selection reset, downloaded XML, and Undo in Chromium.
 
 The engine proves consistency with the implemented rules, not that an address exists or is deliverable. It performs no geocoding, network lookup, or new persistence. Preview steps and original address snapshots live in the current browser session and review history; Save progress continues to export applied XML only. The issue CSV marks original address findings resolved by the combined repair; unresolved findings remain unmarked. It remains an assessment report rather than an export of every intermediate repair step.
+
+### Street type codes
+
+Workbook definitions take precedence over fallback mappings. Validation can normalize
+a dedicated street type such as Passage to PASS or Sideroad to SRD. Suffix detection
+also recognizes Abbey, Acres, Bend, Rang, Inlet and Byway. Check the preview for
+conflicts with existing address fields before applying changes.

@@ -1,3 +1,4 @@
+import { canonicalStreetType } from "./addressRepair";
 import { analyzeWorkbookDates, type DateConvention, type WorkbookDate, type WorkbookDateAnalysis } from "./workbookDates";
 import * as XLSX from "xlsx";
 import defaultRules from "../config/rules.stix.default.json";
@@ -158,6 +159,10 @@ function canonicalValue(field: CanonicalField | "FullUpload", raw: string, looku
   if (!group) return raw.trim();
   const value = lookups[normalizeLabel(group)]?.get(normalizeLabel(raw));
   if (value) return field === "Gender" && ["X", "N"].includes(value.toUpperCase()) ? "Other" : value;
+  if (field === "StreetType") {
+    const code = canonicalStreetType(raw, defaultRules.allowedStreetTypeValues);
+    if (code) return code;
+  }
   diagnostics.push(diagnostic(`import-controlled-${location}-${field}`, "error", `${field} value "${raw}" is not in the active controlled-value list.`, "IMPORT_CONTROLLED_VALUE", location, field));
   return raw.trim();
 }

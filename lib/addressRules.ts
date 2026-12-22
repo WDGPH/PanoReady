@@ -5,7 +5,7 @@
 import {
   ADDRESS_REPAIR_FIELDS, analyzeAlternateDeliveryInStreetFields, analyzeStreetNameSuffix,
   analyzeStreetNumberRepair, analyzeStreetNumberUnitPrefix, analyzeUnitOverflow,
-  isCanonicalRuralRoute, normalizePoBoxNumber, normalizeRuralRoute,
+  canonicalStreetType, isCanonicalRuralRoute, normalizePoBoxNumber, normalizeRuralRoute,
 } from "./addressRepair";
 import { standardizeUnit } from "./cleaner";
 import { allowedValuesForField, fieldValueMeetsRules, postalCodeFinding } from "./fieldValidation";
@@ -172,5 +172,10 @@ export function assessAddress(fields: Record<string, string>, rules: RulesProfil
   };
   const findings: AddressFinding[] = [];
   for (const rule of ADDRESS_RULES) findings.push(...rule.assess({ fields, rules: effectiveRules, recordId, allowIntermediate }, findings));
+  const typeIssue = findings.find(finding => finding.ruleId === "STREETTYPE_ALLOWED_VALUE");
+  if (typeIssue) {
+    const code = canonicalStreetType(fields.StreetType, rules.allowedStreetTypeValues);
+    if (code) Object.assign(typeIssue, { suggestedFix: code, autoFixable: true });
+  }
   return findings;
 }
