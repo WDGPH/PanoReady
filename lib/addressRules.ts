@@ -1,3 +1,4 @@
+import { completeStreet } from "./completeStreet";
 /**
  * The address rule order lives here. Assessment reports findings without mutation;
  * the planner uses the same rules, restarting at the top after each complete repair.
@@ -82,11 +83,16 @@ const lengthAndStructure: AddressRule = {
   name: "Repair overflowing Unit and StreetNumber; report other address length limits",
   assess: ({ fields, rules, recordId }, previous) => {
     const findings: AddressFinding[] = [];
+    const full = previous.some(item => item.repairProposal) ? undefined : completeStreet(fields, rules, recordId + "-complete-street");
+    if (full) {
+      const long = fields[full.field].length > (rules.fieldLengths[full.field] ?? Infinity);
+      findings.push(repairFinding(full.field, long ? "FIELD_LENGTH" : "COMPLETE_STREET", full.proposal, long ? "error" : "warning"));
+    }
     // Unit precedes StreetNumber, which precedes StreetName. Never depend on JSON key order.
     for (const field of ADDRESS_REPAIR_FIELDS) {
       const value = fields[field] ?? "";
       const limit = rules.fieldLengths[field] ?? Infinity;
-      if (field === "PostalCode" || field === "PoBoxNumber" || value.length <= limit) continue;
+      if (field === full?.field || field === "PostalCode" || field === "PoBoxNumber" || value.length <= limit) continue;
       const manual: AddressRepairProposal = {
         kind: "address", id: `${recordId}-address-manual-${field}`, confidence: "manual",
         title: `Review ${field} manually`,
@@ -121,6 +127,7 @@ const unitPrefix: AddressRule = {
 const streetSuffix: AddressRule = {
   name: "Separate street type and direction after structural repairs",
   assess: ({ fields, rules, recordId }, previous) => {
+    if (previous.some(item => item.repairProposal?.id === recordId + "-complete-street")) return [];
     // Do not interpret a suffix while delivery text still owns StreetName,
     // including a conflicting or ambiguous delivery reference.
     if (previous.some(finding => finding.field === "StreetName" && ["ALTERNATE_DELIVERY_IN_STREET_FIELD", "RURAL_ROUTE_IN_STREET_FIELD"].includes(finding.ruleId))) return [];
