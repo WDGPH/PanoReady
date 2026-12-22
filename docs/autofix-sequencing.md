@@ -2,6 +2,8 @@
 
 Automatic address repairs run as a sequence on a temporary copy. Review shows the original values beside the final values, with the individual steps available underneath. Applying a selection commits that exact final difference and revalidates the complete file. Undo restores the whole applied batch.
 
+Full addresses containing Apt, Unit or a possible hyphenated unit prefix are reviewed as a group. Confirm the unit and civic number before applying changes. A hyphen can also indicate a civic range.
+
 This first implementation sequences address repairs. Other automatic fixes retain their existing single-assessment behavior, with a new batch check that rejects stale or conflicting writes. Cleaning mappings remain an explicit, separate operation.
 
 ## Findings and corrections have different jobs
