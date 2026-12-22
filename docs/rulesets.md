@@ -212,6 +212,8 @@ intake; see [Validation Rules](validation-rules.md#workbook-birth-date-interpret
 
 ### Postal codes and phone numbers
 
+For student and guardian phone types, validation suggests MOBILE for MOBLIE when the active profile allows MOBILE. Other unrecognized types require review.
+
 `postalCodePattern` is a regular-expression string. The bundled value is:
 
 ```json
