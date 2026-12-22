@@ -269,3 +269,17 @@ describe("phone-number validator integration", () => {
     ]));
   });
 });
+
+it("repairs only known phone type typos allowed by the profile", () => {
+  const xml = stixWithPhones(["204-555-0100"]).replace("<ns1:Phone>", '<ns1:Phone type="MOBLIE">');
+  const issue = validateXml(xml).issues.find(i => i.field === "PhoneType")!;
+  expect(issue.suggestedFix).toBe("MOBILE");
+  const fixed = applyValidationFixes(xml, [{
+    issueId: issue.id, recordId: issue.recordId!, field: "PhoneType", oldValue: "MOBLIE",
+    newValue: issue.suggestedFix!, ruleId: issue.ruleId, appliedAt: 0,
+  }]);
+  expect(fixed).toContain('type="MOBILE">204-555-0100');
+  expect(validateXml(fixed).issues.some(i => i.field === "PhoneType")).toBe(false);
+  expect(validateXml(xml, { ...defaultRules, allowedPhoneTypeValues: ["HOME"] })
+    .issues.find(i => i.field === "PhoneType")?.autoFixable).toBe(false);
+});

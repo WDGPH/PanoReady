@@ -151,7 +151,9 @@ export function validateXml(xmlText: string, rules: RulesProfile = defaultRules 
         const value = fields[field];
         if (value && !allowed.includes(value)) {
           const aliasMap = aliasByField[field];
-          const alias = aliasMap?.[value] ?? aliasMap?.[value.trim().toUpperCase()];
+          const phoneTypo = ["PhoneType", "GuardianPhoneType", "Guardian2PhoneType"].includes(field)
+            && value.trim().toUpperCase() === "MOBLIE" && allowed.includes("MOBILE");
+          const alias = phoneTypo ? "MOBILE" : aliasMap?.[value] ?? aliasMap?.[value.trim().toUpperCase()];
           issue(issues, { ...base, severity: "error", field, ruleId: `${field.toUpperCase()}_ALLOWED_VALUE`, message: `${field} value "${value}" is not allowed.`, suggestedFix: alias, autoFixable: !!alias });
         }
       }
